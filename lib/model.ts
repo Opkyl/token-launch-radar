@@ -448,6 +448,28 @@ function secondActionFor(p: SnapshotProtocol, chain: string): string {
 }
 
 /**
+ * The typical gas cost of one transaction on a chain, in dollars, from the protocol's own
+ * first chain: Ethereum mainnet is dear, Solana is near-free, Layer 2s and other low-fee
+ * chains sit near a dollar, and anything else is a couple of dollars. The snapshot names
+ * two chains differently from the usual shorthand — 'zkSync Era' for zkSync and 'Binance'
+ * for BNB Chain — so both spellings are in the low-fee set.
+ */
+const LOW_FEE_CHAINS = new Set([
+  'Base', 'Arbitrum', 'Optimism', 'Polygon', 'Unichain', 'Blast', 'Mode', 'Scroll', 'zkSync',
+  'zkSync Era', 'Linea', 'Mantle', 'Starknet', 'Sei', 'Sui', 'Aptos', 'Avalanche', 'BSC',
+  'BNB Chain', 'Binance', 'Fantom', 'Celo', 'Gnosis', 'Berachain', 'Sonic', 'Hyperliquid L1',
+  'Ink', 'Monad', 'MegaETH', 'Katana', 'Arc', 'Tempo', 'Corn', 'Plume Mainnet', 'Pharos',
+  'Etherlink', 'Citrea', 'Mezo', 'Fluent', 'BOB', 'Stable', 'Morph', 'Robinhood Chain',
+]);
+
+function gasUsd(chain: string): string {
+  if (chain === 'Ethereum') return '8';
+  if (chain === 'Solana') return '0.10';
+  if (LOW_FEE_CHAINS.has(chain)) return '1';
+  return '2';
+}
+
+/**
  * A protocol's farm plan: seven steps, each an action with a cost and a time. The plan is
  * derived from the protocol's own record (category, chains, TVL, age), never from a
  * hand-written list of names.
@@ -456,15 +478,16 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
   const capital = capitalFor(p);
   const hold = holdDaysFor(age);
+  const gas = gasUsd(chain);
   return [
     {
       text: `Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.`,
-      cost: 'under $3 of gas for the first transaction',
+      cost: `about $${gas} of gas for the first transaction on ${chain}`,
       time: '5 minutes',
     },
     {
       text: actionFor(p, capital, chain),
-      cost: `$${capital} of capital and about $${capital >= 150 ? 8 : 4} of gas`,
+      cost: `$${capital} of capital and about $${gas} of gas`,
       time: '15 minutes to set up',
     },
     {

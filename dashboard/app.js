@@ -131,13 +131,27 @@
     if (s.length < 20) s = s + " Hold the position and check the protocol's own page.";
     return s;
   }
+  // Typical gas cost of one transaction on a chain, in dollars, from the protocol's own
+  // first chain: Ethereum mainnet is dear, Solana is near-free, Layer 2s and other low-fee
+  // chains sit near a dollar, and anything else is a couple of dollars. The snapshot names
+  // two chains differently from the usual shorthand — 'zkSync Era' for zkSync and 'Binance'
+  // for BNB Chain — so both spellings are in the low-fee set. Keep in step with gasUsd in
+  // lib/model.ts: the board and the detail dialog must print the same farm plan.
+  var LOW_FEE_CHAINS = { 'Base': true, 'Arbitrum': true, 'Optimism': true, 'Polygon': true, 'Unichain': true, 'Blast': true, 'Mode': true, 'Scroll': true, 'zkSync': true, 'zkSync Era': true, 'Linea': true, 'Mantle': true, 'Starknet': true, 'Sei': true, 'Sui': true, 'Aptos': true, 'Avalanche': true, 'BSC': true, 'BNB Chain': true, 'Binance': true, 'Fantom': true, 'Celo': true, 'Gnosis': true, 'Berachain': true, 'Sonic': true, 'Hyperliquid L1': true, 'Ink': true, 'Monad': true, 'MegaETH': true, 'Katana': true, 'Arc': true, 'Tempo': true, 'Corn': true, 'Plume Mainnet': true, 'Pharos': true, 'Etherlink': true, 'Citrea': true, 'Mezo': true, 'Fluent': true, 'BOB': true, 'Stable': true, 'Morph': true, 'Robinhood Chain': true };
+  function gasUsd(chain) {
+    if (chain === 'Ethereum') return '8';
+    if (chain === 'Solana') return '0.10';
+    if (LOW_FEE_CHAINS[chain]) return '1';
+    return '2';
+  }
   function farmSteps(p) {
     var chain = chainOf(p);
     var capital = capitalFor(p);
     var hold = holdDaysFor(p.age_days);
+    var gas = gasUsd(chain);
     return [
-      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
-      { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and about $' + (capital >= 150 ? 8 : 4) + ' of gas', time: '15 minutes to set up' },
+      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'about $' + gas + ' of gas for the first transaction on ' + chain, time: '5 minutes' },
+      { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and about $' + gas + ' of gas', time: '15 minutes to set up' },
       { text: secondActionFor(p, chain), cost: 'about $2 to $5 of gas plus the small amount', time: '10 minutes' },
       { text: 'Make one qualifying action each week on ' + p.name + ', such as a deposit, a borrow, a swap or a vote.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
       { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
